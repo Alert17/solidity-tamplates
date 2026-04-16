@@ -1,0 +1,31 @@
+name: validate-compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: cli/package.json
+
+      - name: Install CLI deps
+        working-directory: cli
+        run: npm install
+
+      - name: Build CLI
+        working-directory: cli
+        run: npm run build
+
+      - name: Validate compatibility.yaml structure
+        run: node scripts/validate-matrix.mjs

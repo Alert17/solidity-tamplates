@@ -1,0 +1,120 @@
+# Composition matrix for smart-contract-templates.
+#
+# Categories:
+#   compatible   — can be used together, no constraints
+#   recommended  — typically used together; the CLI will suggest adding both
+#   redundant    — both provide overlapping protection; picking one is enough
+#   conflict     — cannot be used together; the CLI will refuse to add both
+#   ordered      — must be inherited / invoked in a specific order
+
+version: 1
+
+templates:
+  - id: reentrancy-guard-transient
+    class: control-flow
+    path: src/control-flow/ReentrancyGuardTransient.sol
+    evm: cancun-or-later
+  - id: reentrancy-guard-storage
+    class: control-flow
+    path: src/control-flow/ReentrancyGuardStorage.sol
+    evm: any
+  - id: checked-low-level-call
+    class: control-flow
+    path: src/control-flow/CheckedLowLevelCall.sol
+    evm: any
+  - id: ownable-two-step
+    class: authorization
+    path: src/authorization/OwnableTwoStep.sol
+    evm: any
+  - id: access-control-roles
+    class: authorization
+    path: src/authorization/AccessControlRoles.sol
+    evm: any
+  - id: eip712-signatures
+    class: authorization
+    path: src/authorization/EIP712Signatures.sol
+    evm: any
+  - id: nonce-guard
+    class: authorization
+    path: src/authorization/NonceGuard.sol
+    evm: any
+  - id: commit-reveal
+    class: economics
+    path: src/economics/CommitReveal.sol
+    evm: any
+  - id: oracle-reader-twap
+    class: economics
+    path: src/economics/OracleReaderTWAP.sol
+    evm: any
+  - id: oracle-reader-chainlink
+    class: economics
+    path: src/economics/OracleReaderChainlink.sol
+    evm: any
+  - id: flash-loan-guard
+    class: economics
+    path: src/economics/FlashLoanGuard.sol
+    evm: any
+  - id: pull-payment
+    class: availability
+    path: src/availability/PullPayment.sol
+    evm: any
+  - id: bounded-loop
+    class: availability
+    path: src/availability/BoundedLoop.sol
+    evm: any
+  - id: escape-hatch
+    class: availability
+    path: src/availability/EscapeHatch.sol
+    evm: any
+  - id: safe-cast-checked
+    class: utils
+    path: src/utils/SafeCastChecked.sol
+    evm: any
+
+relations:
+  - a: reentrancy-guard-transient
+    b: reentrancy-guard-storage
+    kind: redundant
+    note: "Same semantics; pick transient if your chain supports EIP-1153, storage otherwise."
+
+  - a: reentrancy-guard-transient
+    b: pull-payment
+    kind: recommended
+    note: "Pull-payments already remove the push-reentrancy surface, but the guard adds defence in depth for other functions."
+
+  - a: ownable-two-step
+    b: access-control-roles
+    kind: compatible
+    note: "Owner can be the sole holder of a DEFAULT_ADMIN_ROLE that manages finer roles."
+
+  - a: eip712-signatures
+    b: nonce-guard
+    kind: recommended
+    note: "Signatures without replay protection are almost always a bug."
+
+  - a: commit-reveal
+    b: eip712-signatures
+    kind: compatible
+
+  - a: oracle-reader-twap
+    b: oracle-reader-chainlink
+    kind: compatible
+    note: "Often combined: Chainlink as primary, TWAP as sanity / fallback."
+
+  - a: oracle-reader-twap
+    b: flash-loan-guard
+    kind: recommended
+    note: "TWAP is the canonical mitigation against flash-loan oracle manipulation."
+
+  - a: pull-payment
+    b: bounded-loop
+    kind: compatible
+
+  - a: escape-hatch
+    b: ownable-two-step
+    kind: ordered
+    note: "Inherit OwnableTwoStep first; EscapeHatch expects _owner() accessor."
+
+  - a: safe-cast-checked
+    b: "*"
+    kind: compatible

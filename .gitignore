@@ -1,0 +1,14 @@
+out/
+cache/
+broadcast/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/
+coverage/
+lcov.info

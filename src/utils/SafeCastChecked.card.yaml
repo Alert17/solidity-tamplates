@@ -1,0 +1,17 @@
+id: safe-cast-checked
+class: utils
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-101
+protects_against:
+  - silent truncation on explicit downcasts
+does_not_protect_against:
+  - arithmetic overflow (already covered by 0.8.x checked arithmetic)
+  - logical errors where saturation was intended
+gas_overhead_per_call: one comparison per cast
+artifacts:
+  implementation: src/utils/SafeCastChecked.sol
+  tests: test/utils/SafeCastChecked.t.sol
+  readme: src/utils/SafeCastChecked.md
+integration_effort_minutes: 2

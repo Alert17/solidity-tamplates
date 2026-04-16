@@ -1,0 +1,20 @@
+id: reentrancy-guard-transient
+class: control-flow
+solidity: ">=0.8.24"
+evm: cancun-or-later
+related_swc:
+  - SWC-107
+protects_against:
+  - reentrancy (direct)
+  - reentrancy (cross-function)
+does_not_protect_against:
+  - read-only reentrancy
+  - cross-contract reentrancy on shared state
+  - signature replay
+gas_overhead_per_call: 100
+artifacts:
+  implementation: src/control-flow/ReentrancyGuardTransient.sol
+  tests: test/control-flow/ReentrancyGuardTransient.t.sol
+  example: examples/ReentrancyGuardTransient.example.sol
+  readme: src/control-flow/ReentrancyGuardTransient.md
+integration_effort_minutes: 5

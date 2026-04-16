@@ -1,0 +1,18 @@
+id: ownable-two-step
+class: authorization
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-105
+protects_against:
+  - ownership transfer to wrong address
+  - accidental renounce-of-ownership
+does_not_protect_against:
+  - compromised owner key
+  - governance takeover via social engineering
+gas_overhead_per_call: negligible (single SLOAD for onlyOwner)
+artifacts:
+  implementation: src/authorization/OwnableTwoStep.sol
+  tests: test/authorization/OwnableTwoStep.t.sol
+  readme: src/authorization/OwnableTwoStep.md
+integration_effort_minutes: 10

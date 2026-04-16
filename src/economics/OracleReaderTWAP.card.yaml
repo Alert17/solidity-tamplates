@@ -1,0 +1,21 @@
+id: oracle-reader-twap
+class: economics
+solidity: ">=0.8.24"
+evm: any
+related_swc: []
+related_literature:
+  - "Zhou et al., SoK: Decentralized Finance (DeFi) Attacks, IEEE S&P 2023"
+protects_against:
+  - flash-loan spot-price manipulation
+  - single-block price excursion consumption
+does_not_protect_against:
+  - persistent manipulation on low-liquidity pools
+  - pools with insufficient observation history
+parameters:
+  twap_window_seconds: {min: 60, typical: "600..3600"}
+  max_deviation_bps: {min: 1, max: 10000, typical: "100..500"}
+artifacts:
+  implementation: src/economics/OracleReaderTWAP.sol
+  tests: test/economics/OracleReaderTWAP.t.sol
+  readme: src/economics/OracleReaderTWAP.md
+integration_effort_minutes: 30

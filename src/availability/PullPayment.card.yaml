@@ -1,0 +1,20 @@
+id: pull-payment
+class: availability
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-113
+  - SWC-128
+protects_against:
+  - DoS via failing recipient in a batch
+  - DoS via block gas limit on push payout loops
+does_not_protect_against:
+  - gas-griefing on the recipient's own pull
+  - dust credits that are never claimed
+gas_overhead_per_call: one SSTORE per credit, one SLOAD+one external call per pull
+invariant: "address(this).balance >= totalCredits()"
+artifacts:
+  implementation: src/availability/PullPayment.sol
+  tests: test/availability/PullPayment.t.sol
+  readme: src/availability/PullPayment.md
+integration_effort_minutes: 15

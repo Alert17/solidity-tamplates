@@ -1,0 +1,35 @@
+{
+  "name": "@smc-templates/cli",
+  "version": "0.1.0",
+  "description": "CLI for the smart-contract-templates copy-paste library.",
+  "bin": {
+    "ts-templates": "dist/index.js",
+    "smc-templates": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "yaml": "^2.5.0",
+    "picocolors": "^1.0.1",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/prompts": "^2.4.9",
+    "typescript": "^5.5.3"
+  }
+}

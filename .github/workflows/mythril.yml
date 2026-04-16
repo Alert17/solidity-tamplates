@@ -1,0 +1,42 @@
+name: mythril
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Nightly; mythril is slow so we don't run on every PR.
+    - cron: "0 3 * * *"
+
+jobs:
+  symbolic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Mythril
+        run: pip install mythril==0.24.8
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Install forge-std
+        run: forge install foundry-rs/forge-std --no-commit
+
+      - name: Build
+        run: forge build
+
+      - name: Run Mythril on each template
+        shell: bash
+        run: |
+          set -e
+          for f in $(find src -name '*.sol' -not -path 'src/utils/*'); do
+            echo "=== $f ==="
+            myth analyze "$f" --solv 0.8.24 --execution-timeout 180 || true
+          done
