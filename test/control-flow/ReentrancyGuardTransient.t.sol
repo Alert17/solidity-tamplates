@@ -69,8 +69,11 @@ contract CrossFnAttacker {
     }
 
     receive() external payable {
-        // Ignore failure; test inspects whether the attempt reverts.
-        try target.adminWithdraw(address(this), 1) {} catch {}
+        // Cross-function reentrancy: the guard must revert this call. We do
+        // not swallow the revert so that it bubbles up through the outer
+        // withdraw() and makes the transaction fail, which is the behaviour
+        // expected of a correctly guarded contract.
+        target.adminWithdraw(address(this), 1);
     }
 }
 

@@ -24,47 +24,52 @@ contract AccessControlRolesTest is Test {
     address op = address(0x0b);
     address mallory = address(0xBAD);
 
+    bytes32 OPERATOR_ROLE;
+    bytes32 ADMIN_ROLE;
+
     function setUp() public {
         t = new Target(admin);
+        OPERATOR_ROLE = t.OPERATOR();
+        ADMIN_ROLE = t.DEFAULT_ADMIN_ROLE();
     }
 
     function test_AdminCanGrant() public {
         vm.prank(admin);
-        t.grantRole(t.OPERATOR(), op);
-        assertTrue(t.hasRole(t.OPERATOR(), op));
+        t.grantRole(OPERATOR_ROLE, op);
+        assertTrue(t.hasRole(OPERATOR_ROLE, op));
     }
 
     function test_OperatorCanAct() public {
         vm.prank(admin);
-        t.grantRole(t.OPERATOR(), op);
+        t.grantRole(OPERATOR_ROLE, op);
         vm.prank(op);
         t.bump();
         assertEq(t.counter(), 1);
     }
 
     function test_MalloryCannotGrant() public {
-        vm.prank(mallory);
         vm.expectRevert(
             abi.encodeWithSelector(
-                AccessControlRoles.MissingRole.selector, t.DEFAULT_ADMIN_ROLE(), mallory
+                AccessControlRoles.MissingRole.selector, ADMIN_ROLE, mallory
             )
         );
-        t.grantRole(t.OPERATOR(), mallory);
+        vm.prank(mallory);
+        t.grantRole(OPERATOR_ROLE, mallory);
     }
 
     function test_RenounceOnlySelf() public {
         vm.prank(admin);
-        t.grantRole(t.OPERATOR(), op);
+        t.grantRole(OPERATOR_ROLE, op);
         vm.prank(op);
-        t.renounceRole(t.OPERATOR());
-        assertFalse(t.hasRole(t.OPERATOR(), op));
+        t.renounceRole(OPERATOR_ROLE);
+        assertFalse(t.hasRole(OPERATOR_ROLE, op));
     }
 
     function test_RevokeByAdmin() public {
         vm.prank(admin);
-        t.grantRole(t.OPERATOR(), op);
+        t.grantRole(OPERATOR_ROLE, op);
         vm.prank(admin);
-        t.revokeRole(t.OPERATOR(), op);
-        assertFalse(t.hasRole(t.OPERATOR(), op));
+        t.revokeRole(OPERATOR_ROLE, op);
+        assertFalse(t.hasRole(OPERATOR_ROLE, op));
     }
 }
