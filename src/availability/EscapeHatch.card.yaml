@@ -1,0 +1,21 @@
+id: escape-hatch
+class: availability
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-106
+protects_against:
+  - inability to react to active exploits (pause primitive)
+  - operator going dark (deadman switch)
+does_not_protect_against:
+  - malicious operator using pause to harm users (mitigate via timelock + multisig)
+  - state already drained before pause is reached
+parameters:
+  deadman_interval_seconds: {typical: "604800..2592000"}
+gas_overhead_per_call: ~5_800 to enter emergency
+artifacts:
+  implementation: src/availability/EscapeHatch.sol
+  tests: test/availability/EscapeHatch.t.sol
+  example: examples/EscapeHatch.example.sol
+  readme: src/availability/EscapeHatch.md
+integration_effort_minutes: 25

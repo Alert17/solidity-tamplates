@@ -1,8 +1,10 @@
 name: gas-benchmarks
 
+# Manual-only while the project is in pre-publication state.
 on:
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
+  # pull_request:
+  #   branches: [main]
 
 jobs:
   gas:

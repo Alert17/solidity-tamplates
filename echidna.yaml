@@ -1,0 +1,24 @@
+# Echidna configuration for the smart-contract-templates library.
+# Used by the (manually triggered) `echidna` CI workflow and locally:
+#   echidna . --config echidna.yaml --contract <PropertyContract>
+
+testMode: property
+testLimit: 50000
+shrinkLimit: 5000
+seqLen: 100
+codeSize: 0x6000
+
+# Ignore framework-internal libraries during instrumentation.
+filterFunctions: []
+filterBlacklist: true
+
+# Run on the same compiler / EVM the templates target.
+solcArgs: "--via-ir=false --optimize --optimize-runs 200"
+solcVersion: "0.8.24"
+cryticArgs: ["--foundry-compile-all"]
+
+# Coverage corpus is committed to .gitignore-style cache.
+corpusDir: cache/echidna-corpus
+
+# Stop on the first counterexample so the property contract drives the harness.
+stopOnFail: true

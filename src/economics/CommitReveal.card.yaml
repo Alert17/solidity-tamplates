@@ -1,0 +1,22 @@
+id: commit-reveal
+class: economics
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-114
+protects_against:
+  - sandwich attacks
+  - simple front-running of intent on the mempool
+does_not_protect_against:
+  - block-builder reordering of revealed transactions
+  - long-tail leakage from blockhash-based commits
+gas_overhead_per_call: ~4_800 (commit) + ~24_000 (reveal incl. _onReveal hook)
+parameters:
+  min_commit_delay_blocks: {min: 1, typical: "1..3"}
+  max_commit_age_blocks:   {min: 2, typical: "32..256"}
+artifacts:
+  implementation: src/economics/CommitReveal.sol
+  tests: test/economics/CommitReveal.t.sol
+  example: examples/CommitReveal.example.sol
+  readme: src/economics/CommitReveal.md
+integration_effort_minutes: 25

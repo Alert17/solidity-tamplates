@@ -1,0 +1,19 @@
+id: access-control-roles
+class: authorization
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-105
+protects_against:
+  - unauthorized invocation of privileged functions
+  - missing separation of duties (one role for everything)
+does_not_protect_against:
+  - compromised role admin
+  - off-chain phishing of role holders
+gas_overhead_per_call: ~4_800 (cold) / ~2_100 (warm) per role check
+artifacts:
+  implementation: src/authorization/AccessControlRoles.sol
+  tests: test/authorization/AccessControlRoles.t.sol
+  example: examples/AccessControlRoles.example.sol
+  readme: src/authorization/AccessControlRoles.md
+integration_effort_minutes: 15

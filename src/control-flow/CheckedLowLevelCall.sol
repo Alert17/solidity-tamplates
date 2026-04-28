@@ -1,13 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  CheckedLowLevelCall
-/// @notice Helpers for `.call` / `.staticcall` / `.delegatecall` that revert
-///         on failure and surface the callee's revert data.
-/// @dev    Naked `.call` is a common footgun: the returned `success` bool is
-///         easy to forget, and when a call *does* revert the caller typically
-///         wants the inner reason bubbled up rather than swallowed into a
-///         generic "call failed". Returned data is preserved verbatim.
+/// @title       CheckedLowLevelCall
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Helpers for `.call` / `.staticcall` / `.delegatecall` that revert
+///              on failure and surface the callee's revert data.
+/// @dev         Naked `.call` is a common footgun: the returned `success` bool is
+///              easy to forget, and when a call *does* revert the caller typically
+///              wants the inner reason bubbled up rather than swallowed into a
+///              generic "call failed". Returned data is preserved verbatim.
+/// @custom:class       A
+/// @custom:swc         SWC-104
+/// @custom:stride      Tampering, Repudiation
+/// @custom:invariant   no successful return path swallows a callee revert
+/// @custom:limitation  the integrator must still reason about what the callee may do
+/// @custom:gas         ~180 gas overhead vs. naked .call (extcodesize + branch)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 library CheckedLowLevelCall {
     error CallFailed(address target, bytes4 selector);
     error StaticCallFailed(address target, bytes4 selector);

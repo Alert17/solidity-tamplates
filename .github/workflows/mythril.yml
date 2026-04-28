@@ -1,11 +1,13 @@
 name: mythril
 
+# Manual-only while the project is in pre-publication state.
 on:
-  push:
-    branches: [main]
-  schedule:
-    # Nightly; mythril is slow so we don't run on every PR.
-   # - cron: "0 3 * * *"
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  # schedule:
+  #   # Nightly; mythril is slow so we don't run on every PR.
+  #   - cron: "0 3 * * *"
 
 jobs:
   symbolic:

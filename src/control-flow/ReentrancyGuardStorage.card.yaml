@@ -1,0 +1,20 @@
+id: reentrancy-guard-storage
+class: control-flow
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-107
+protects_against:
+  - reentrancy (direct)
+  - reentrancy (cross-function)
+does_not_protect_against:
+  - read-only reentrancy
+  - cross-contract reentrancy on shared state
+  - signature replay
+gas_overhead_per_call: ~5000 (warm SSTORE)
+artifacts:
+  implementation: src/control-flow/ReentrancyGuardStorage.sol
+  tests: test/control-flow/ReentrancyGuardStorage.t.sol
+  example: examples/ReentrancyGuardStorage.example.sol
+  readme: src/control-flow/ReentrancyGuardStorage.md
+integration_effort_minutes: 5

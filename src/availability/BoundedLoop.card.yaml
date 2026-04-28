@@ -1,0 +1,19 @@
+id: bounded-loop
+class: availability
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-128
+protects_against:
+  - DoS via unbounded iteration over caller-controlled arrays
+  - per-call gas exhaustion in batch processing
+does_not_protect_against:
+  - DoS rooted in storage growth, not iteration
+  - gas-griefing on a single iteration's external call
+gas_overhead_per_call: ~3_000 per checked iteration
+artifacts:
+  implementation: src/availability/BoundedLoop.sol
+  tests: test/availability/BoundedLoop.t.sol
+  example: examples/BoundedLoop.example.sol
+  readme: src/availability/BoundedLoop.md
+integration_effort_minutes: 10

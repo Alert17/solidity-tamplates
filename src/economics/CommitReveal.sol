@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  CommitReveal
-/// @notice Two-phase commit/reveal primitive to defuse sandwich / front-running.
-/// @dev    Phase 1: commit(hash). hash = keccak256(abi.encode(sender, nonce, payload)).
-///         Phase 2 (after `minCommitDelay` blocks, before `maxCommitAge`):
-///                  reveal(nonce, payload). The template exposes the raw
-///                  payload to the integrator via the `_onReveal` hook.
+/// @title       CommitReveal
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Two-phase commit/reveal primitive to defuse sandwich / front-running.
+/// @dev         Phase 1: commit(hash). hash = keccak256(abi.encode(sender, nonce, payload)).
+///              Phase 2 (after `minCommitDelay` blocks, before `maxCommitAge`):
+///                       reveal(nonce, payload). The template exposes the raw
+///                       payload to the integrator via the `_onReveal` hook.
+/// @custom:class       C
+/// @custom:swc         SWC-114
+/// @custom:stride      Tampering (transaction ordering)
+/// @custom:invariant   reveal succeeds only if hash(sender, nonce, payload) == prior commit
+/// @custom:limitation  requires two transactions; payload becomes public on reveal
+/// @custom:gas         ~4_800 gas per commit + ~24_000 gas per reveal (storage + hook)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract CommitReveal {
     struct Commit {
         uint48 blockNumber;

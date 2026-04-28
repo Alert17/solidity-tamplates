@@ -1,13 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  SafeCastChecked
-/// @notice Checked numeric downcasts that revert with a custom error instead
-///         of silently truncating.
-/// @dev    Solidity 0.8.x does not insert automatic checks for explicit casts
-///         (`uint128(x)` will truncate, not revert, even when x > type(uint128).max).
-///         This library provides explicit helpers for the common cases.
-///         All helpers are pure, no SLOAD/SSTORE, and inline-friendly.
+/// @title       SafeCastChecked
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Checked numeric downcasts that revert with a custom error instead
+///              of silently truncating.
+/// @dev         Solidity 0.8.x does not insert automatic checks for explicit casts
+///              (`uint128(x)` will truncate, not revert, even when x > type(uint128).max).
+///              This library provides explicit helpers for the common cases.
+///              All helpers are pure, no SLOAD/SSTORE, and inline-friendly.
+/// @custom:class       *
+/// @custom:swc         SWC-101
+/// @custom:stride      Tampering
+/// @custom:invariant   for every helper f: f(x) reverts iff x is outside the target type's range
+/// @custom:limitation  utility module; not a standalone defensive primitive
+/// @custom:gas         ~120 gas per cast (one comparison, no storage)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 library SafeCastChecked {
     error Overflow();
     error Underflow();

@@ -1,16 +1,25 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  AccessControlRoles
-/// @notice Multi-role access control.
-/// @dev    Roles are `bytes32` keys; accounts can hold any number of roles.
-///         Each role has an admin role which may grant/revoke it. The default
-///         admin role (`DEFAULT_ADMIN_ROLE`, value `0x00`) is self-managing —
-///         members of it can grant/revoke it.
+/// @title       AccessControlRoles
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Multi-role access control.
+/// @dev         Roles are `bytes32` keys; accounts can hold any number of roles.
+///              Each role has an admin role which may grant/revoke it. The default
+///              admin role (`DEFAULT_ADMIN_ROLE`, value `0x00`) is self-managing —
+///              members of it can grant/revoke it.
 ///
-///         No enumeration is provided (we do not maintain per-role member
-///         lists) to keep gas and storage predictable; use events to
-///         reconstruct the member set off-chain.
+///              No enumeration is provided (we do not maintain per-role member
+///              lists) to keep gas and storage predictable; use events to
+///              reconstruct the member set off-chain.
+/// @custom:class       B
+/// @custom:swc         SWC-105
+/// @custom:stride      Elevation of Privilege
+/// @custom:invariant   only an admin of role R can grant or revoke R; renounce is self-only
+/// @custom:limitation  no on-chain enumeration; reconstruct member set via events
+/// @custom:gas         ~4_800 gas per role check on cold slot, ~2_100 on warm
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract AccessControlRoles {
     bytes32 public constant DEFAULT_ADMIN_ROLE = 0x00;
 

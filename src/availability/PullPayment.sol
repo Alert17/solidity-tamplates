@@ -1,17 +1,26 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  PullPayment
-/// @notice Pull-based payout ledger. Callers credit recipients; recipients
-///         pull their own funds. Eliminates the DoS surface of push payments
-///         (a single failing recipient blocking a whole batch) and the
-///         reentrancy surface that comes with push.
-/// @dev    Integration:
-///           1. Inherit this contract in the contract that collects funds.
-///           2. Instead of `recipient.call{value: amount}("")`, call
-///              `_credit(recipient, amount)` while holding the funds.
-///           3. Expose a public `claimPayout()` (or rely on the one provided
-///              here) so recipients can pull their balance.
+/// @title       PullPayment
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Pull-based payout ledger. Callers credit recipients; recipients
+///              pull their own funds. Eliminates the DoS surface of push payments
+///              (a single failing recipient blocking a whole batch) and the
+///              reentrancy surface that comes with push.
+/// @dev         Integration:
+///                1. Inherit this contract in the contract that collects funds.
+///                2. Instead of `recipient.call{value: amount}("")`, call
+///                   `_credit(recipient, amount)` while holding the funds.
+///                3. Expose a public `claimPayout()` (or rely on the one provided
+///                   here) so recipients can pull their balance.
+/// @custom:class       D
+/// @custom:swc         SWC-113, SWC-128
+/// @custom:stride      Denial of Service
+/// @custom:invariant   address(this).balance >= totalCredits()
+/// @custom:limitation  recipients must initiate withdrawal; dust may accumulate
+/// @custom:gas         +1 SSTORE per credit; +1 external call per claim
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract PullPayment {
     /// @dev Credited but not-yet-withdrawn balances.
     mapping(address => uint256) private _credits;

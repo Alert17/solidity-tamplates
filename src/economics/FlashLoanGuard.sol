@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  FlashLoanGuard
-/// @notice Intra-transaction invariant guard to defuse flash-loan-assisted
-///         exploits. Records a snapshot at entry, re-checks it at exit.
-/// @dev    Typical use: guard the entry points of a protocol that is
-///         sensitive to balance spikes (single-tx borrow + exploit + repay).
-///         Integrator provides `_invariantSnapshot()` and `_checkInvariant(snap)`.
+/// @title       FlashLoanGuard
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Intra-transaction invariant guard to defuse flash-loan-assisted
+///              exploits. Records a snapshot at entry, re-checks it at exit.
+/// @dev         Typical use: guard the entry points of a protocol that is
+///              sensitive to balance spikes (single-tx borrow + exploit + repay).
+///              Integrator provides `_invariantSnapshot()` and `_checkInvariant(snap)`.
+/// @custom:class       C
+/// @custom:swc         SWC-107
+/// @custom:stride      Tampering (economic contour)
+/// @custom:invariant   _checkInvariant(snapshot) holds at the end of every guarded call
+/// @custom:limitation  Cancun-only (uses transient storage); single-entry per tx
+/// @custom:gas         ~1_500 gas overhead per guarded call (TLOAD+TSTORE pair)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract FlashLoanGuard {
     error InvariantBroken();
     error AlreadyInside();

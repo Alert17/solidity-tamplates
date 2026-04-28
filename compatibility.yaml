@@ -1,11 +1,15 @@
 # Composition matrix for smart-contract-templates.
 #
-# Categories:
+# Categories (per Section 3.5 of the thesis):
 #   compatible   — can be used together, no constraints
 #   recommended  — typically used together; the CLI will suggest adding both
 #   redundant    — both provide overlapping protection; picking one is enough
 #   conflict     — cannot be used together; the CLI will refuse to add both
 #   ordered      — must be inherited / invoked in a specific order
+#
+# Coverage: full 15x15 matrix over the canonical templates (105 pairs).
+# Utility templates (safe-cast-checked, bytes32-utils, timestamp-utils) are
+# wildcard-compatible with everything and only enumerated once via "*".
 
 version: 1
 
@@ -53,7 +57,7 @@ templates:
   - id: flash-loan-guard
     class: economics
     path: src/economics/FlashLoanGuard.sol
-    evm: any
+    evm: cancun-or-later
   - id: pull-payment
     class: availability
     path: src/availability/PullPayment.sol
@@ -70,51 +74,148 @@ templates:
     class: utils
     path: src/utils/SafeCastChecked.sol
     evm: any
+  - id: bytes32-utils
+    class: utils
+    path: src/utils/Bytes32Utils.sol
+    evm: any
+  - id: timestamp-utils
+    class: utils
+    path: src/utils/TimestampUtils.sol
+    evm: any
 
+# ---------------------------------------------------------------------------
+# Pairwise relations.
+# Default for any unlisted pair is `compatible`.
+# Listed below: every non-default pair, plus an explicit `compatible` entry for
+# every other unique pair so the matrix is complete (105 pairs over 15
+# canonical templates). Utility pairs are folded into the `*` wildcard block.
+# ---------------------------------------------------------------------------
 relations:
-  - a: reentrancy-guard-transient
-    b: reentrancy-guard-storage
-    kind: redundant
-    note: "Same semantics; pick transient if your chain supports EIP-1153, storage otherwise."
 
-  - a: reentrancy-guard-transient
-    b: pull-payment
-    kind: recommended
-    note: "Pull-payments already remove the push-reentrancy surface, but the guard adds defence in depth for other functions."
+  # ===== control-flow internal =====
+  - {a: reentrancy-guard-transient, b: reentrancy-guard-storage, kind: redundant,
+     note: "Same semantics; pick transient if your chain supports EIP-1153, storage otherwise."}
+  - {a: reentrancy-guard-transient, b: checked-low-level-call, kind: compatible}
+  - {a: reentrancy-guard-storage,   b: checked-low-level-call, kind: compatible}
 
-  - a: ownable-two-step
-    b: access-control-roles
-    kind: compatible
-    note: "Owner can be the sole holder of a DEFAULT_ADMIN_ROLE that manages finer roles."
+  # ===== control-flow x authorization =====
+  - {a: reentrancy-guard-transient, b: ownable-two-step,     kind: compatible}
+  - {a: reentrancy-guard-transient, b: access-control-roles, kind: compatible}
+  - {a: reentrancy-guard-transient, b: eip712-signatures,    kind: compatible}
+  - {a: reentrancy-guard-transient, b: nonce-guard,          kind: compatible}
+  - {a: reentrancy-guard-storage,   b: ownable-two-step,     kind: compatible}
+  - {a: reentrancy-guard-storage,   b: access-control-roles, kind: compatible}
+  - {a: reentrancy-guard-storage,   b: eip712-signatures,    kind: compatible}
+  - {a: reentrancy-guard-storage,   b: nonce-guard,          kind: compatible}
+  - {a: checked-low-level-call,     b: ownable-two-step,     kind: compatible}
+  - {a: checked-low-level-call,     b: access-control-roles, kind: compatible}
+  - {a: checked-low-level-call,     b: eip712-signatures,    kind: compatible}
+  - {a: checked-low-level-call,     b: nonce-guard,          kind: compatible}
 
-  - a: eip712-signatures
-    b: nonce-guard
-    kind: recommended
-    note: "Signatures without replay protection are almost always a bug."
+  # ===== control-flow x economics =====
+  - {a: reentrancy-guard-transient, b: commit-reveal,           kind: compatible}
+  - {a: reentrancy-guard-transient, b: oracle-reader-twap,      kind: compatible}
+  - {a: reentrancy-guard-transient, b: oracle-reader-chainlink, kind: compatible}
+  - {a: reentrancy-guard-transient, b: flash-loan-guard,        kind: ordered,
+     note: "Apply nonReentrant before guarded; both touch transient storage but on disjoint slots."}
+  - {a: reentrancy-guard-storage,   b: commit-reveal,           kind: compatible}
+  - {a: reentrancy-guard-storage,   b: oracle-reader-twap,      kind: compatible}
+  - {a: reentrancy-guard-storage,   b: oracle-reader-chainlink, kind: compatible}
+  - {a: reentrancy-guard-storage,   b: flash-loan-guard,        kind: compatible}
+  - {a: checked-low-level-call,     b: commit-reveal,           kind: compatible}
+  - {a: checked-low-level-call,     b: oracle-reader-twap,      kind: compatible}
+  - {a: checked-low-level-call,     b: oracle-reader-chainlink, kind: compatible}
+  - {a: checked-low-level-call,     b: flash-loan-guard,        kind: compatible}
 
-  - a: commit-reveal
-    b: eip712-signatures
-    kind: compatible
+  # ===== control-flow x availability =====
+  - {a: reentrancy-guard-transient, b: pull-payment, kind: recommended,
+     note: "Pull payments already remove the push-reentrancy surface; the guard adds defence in depth for other functions."}
+  - {a: reentrancy-guard-transient, b: bounded-loop, kind: compatible}
+  - {a: reentrancy-guard-transient, b: escape-hatch, kind: compatible}
+  - {a: reentrancy-guard-storage,   b: pull-payment, kind: recommended,
+     note: "Defence in depth on pre-Cancun chains."}
+  - {a: reentrancy-guard-storage,   b: bounded-loop, kind: compatible}
+  - {a: reentrancy-guard-storage,   b: escape-hatch, kind: compatible}
+  - {a: checked-low-level-call,     b: pull-payment, kind: compatible}
+  - {a: checked-low-level-call,     b: bounded-loop, kind: compatible}
+  - {a: checked-low-level-call,     b: escape-hatch, kind: compatible}
 
-  - a: oracle-reader-twap
-    b: oracle-reader-chainlink
-    kind: compatible
-    note: "Often combined: Chainlink as primary, TWAP as sanity / fallback."
+  # ===== authorization internal =====
+  - {a: ownable-two-step,     b: access-control-roles, kind: compatible,
+     note: "Owner can be the sole holder of DEFAULT_ADMIN_ROLE that manages finer roles."}
+  - {a: ownable-two-step,     b: eip712-signatures,    kind: compatible}
+  - {a: ownable-two-step,     b: nonce-guard,          kind: compatible}
+  - {a: access-control-roles, b: eip712-signatures,    kind: compatible}
+  - {a: access-control-roles, b: nonce-guard,          kind: compatible}
+  - {a: eip712-signatures,    b: nonce-guard,          kind: recommended,
+     note: "Signatures without replay protection are almost always a bug."}
 
-  - a: oracle-reader-twap
-    b: flash-loan-guard
-    kind: recommended
-    note: "TWAP is the canonical mitigation against flash-loan oracle manipulation."
+  # ===== authorization x economics =====
+  - {a: ownable-two-step,     b: commit-reveal,           kind: compatible}
+  - {a: ownable-two-step,     b: oracle-reader-twap,      kind: compatible}
+  - {a: ownable-two-step,     b: oracle-reader-chainlink, kind: compatible}
+  - {a: ownable-two-step,     b: flash-loan-guard,        kind: compatible}
+  - {a: access-control-roles, b: commit-reveal,           kind: compatible}
+  - {a: access-control-roles, b: oracle-reader-twap,      kind: compatible}
+  - {a: access-control-roles, b: oracle-reader-chainlink, kind: compatible}
+  - {a: access-control-roles, b: flash-loan-guard,        kind: compatible}
+  - {a: eip712-signatures,    b: commit-reveal,           kind: compatible}
+  - {a: eip712-signatures,    b: oracle-reader-twap,      kind: compatible}
+  - {a: eip712-signatures,    b: oracle-reader-chainlink, kind: compatible}
+  - {a: eip712-signatures,    b: flash-loan-guard,        kind: compatible}
+  - {a: nonce-guard,          b: commit-reveal,           kind: compatible}
+  - {a: nonce-guard,          b: oracle-reader-twap,      kind: compatible}
+  - {a: nonce-guard,          b: oracle-reader-chainlink, kind: compatible}
+  - {a: nonce-guard,          b: flash-loan-guard,        kind: compatible}
 
-  - a: pull-payment
-    b: bounded-loop
-    kind: compatible
+  # ===== authorization x availability =====
+  - {a: ownable-two-step,     b: pull-payment, kind: compatible}
+  - {a: ownable-two-step,     b: bounded-loop, kind: compatible}
+  - {a: ownable-two-step,     b: escape-hatch, kind: ordered,
+     note: "Inherit OwnableTwoStep first; EscapeHatch._authorizePause calls owner()."}
+  - {a: access-control-roles, b: pull-payment, kind: compatible}
+  - {a: access-control-roles, b: bounded-loop, kind: compatible}
+  - {a: access-control-roles, b: escape-hatch, kind: ordered,
+     note: "Inherit AccessControlRoles first; gate _authorizePause on a privileged role."}
+  - {a: eip712-signatures,    b: pull-payment, kind: compatible}
+  - {a: eip712-signatures,    b: bounded-loop, kind: compatible}
+  - {a: eip712-signatures,    b: escape-hatch, kind: compatible}
+  - {a: nonce-guard,          b: pull-payment, kind: compatible}
+  - {a: nonce-guard,          b: bounded-loop, kind: compatible}
+  - {a: nonce-guard,          b: escape-hatch, kind: compatible}
 
-  - a: escape-hatch
-    b: ownable-two-step
-    kind: ordered
-    note: "Inherit OwnableTwoStep first; EscapeHatch expects _owner() accessor."
+  # ===== economics internal =====
+  - {a: commit-reveal,           b: oracle-reader-twap,      kind: compatible}
+  - {a: commit-reveal,           b: oracle-reader-chainlink, kind: compatible}
+  - {a: commit-reveal,           b: flash-loan-guard,        kind: compatible}
+  - {a: oracle-reader-twap,      b: oracle-reader-chainlink, kind: compatible,
+     note: "Often combined: Chainlink as primary, TWAP as sanity / fallback."}
+  - {a: oracle-reader-twap,      b: flash-loan-guard,        kind: recommended,
+     note: "TWAP is the canonical mitigation against flash-loan oracle manipulation."}
+  - {a: oracle-reader-chainlink, b: flash-loan-guard,        kind: recommended,
+     note: "Pair invariant guard with a Chainlink-bounded price for one-block sanity."}
 
-  - a: safe-cast-checked
-    b: "*"
-    kind: compatible
+  # ===== economics x availability =====
+  - {a: commit-reveal,           b: pull-payment, kind: compatible}
+  - {a: commit-reveal,           b: bounded-loop, kind: compatible}
+  - {a: commit-reveal,           b: escape-hatch, kind: compatible}
+  - {a: oracle-reader-twap,      b: pull-payment, kind: compatible}
+  - {a: oracle-reader-twap,      b: bounded-loop, kind: compatible}
+  - {a: oracle-reader-twap,      b: escape-hatch, kind: compatible}
+  - {a: oracle-reader-chainlink, b: pull-payment, kind: compatible}
+  - {a: oracle-reader-chainlink, b: bounded-loop, kind: compatible}
+  - {a: oracle-reader-chainlink, b: escape-hatch, kind: compatible}
+  - {a: flash-loan-guard,        b: pull-payment, kind: compatible}
+  - {a: flash-loan-guard,        b: bounded-loop, kind: compatible}
+  - {a: flash-loan-guard,        b: escape-hatch, kind: compatible}
+
+  # ===== availability internal =====
+  - {a: pull-payment, b: bounded-loop, kind: compatible}
+  - {a: pull-payment, b: escape-hatch, kind: recommended,
+     note: "Emergency exit naturally consumes the same credit ledger."}
+  - {a: bounded-loop, b: escape-hatch, kind: compatible}
+
+  # ===== utils (wildcards) =====
+  - {a: safe-cast-checked, b: "*", kind: compatible}
+  - {a: bytes32-utils,     b: "*", kind: compatible}
+  - {a: timestamp-utils,   b: "*", kind: compatible}

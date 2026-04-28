@@ -1,0 +1,21 @@
+id: eip712-signatures
+class: authorization
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-121
+  - SWC-122
+protects_against:
+  - signatures recovered to address(0)
+  - cross-chain replay (chainId-bound domain separator)
+  - signature malleability (low-s enforcement)
+does_not_protect_against:
+  - replay on the same chain (combine with NonceGuard)
+  - compromised signer key
+gas_overhead_per_call: ~3_200 (immutable domain separator path)
+artifacts:
+  implementation: src/authorization/EIP712Signatures.sol
+  tests: test/authorization/EIP712Signatures.t.sol
+  example: examples/EIP712Signatures.example.sol
+  readme: src/authorization/EIP712Signatures.md
+integration_effort_minutes: 20

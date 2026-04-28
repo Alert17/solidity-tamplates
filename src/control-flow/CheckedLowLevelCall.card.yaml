@@ -1,0 +1,19 @@
+id: checked-low-level-call
+class: control-flow
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-104
+protects_against:
+  - silently swallowed call/staticcall/delegatecall failures
+  - call to address with no code
+does_not_protect_against:
+  - reentrancy from the callee (combine with ReentrancyGuardTransient)
+  - logic bugs in the callee itself
+gas_overhead_per_call: ~180 (extcodesize + branch)
+artifacts:
+  implementation: src/control-flow/CheckedLowLevelCall.sol
+  tests: test/control-flow/CheckedLowLevelCall.t.sol
+  example: examples/CheckedLowLevelCall.example.sol
+  readme: src/control-flow/CheckedLowLevelCall.md
+integration_effort_minutes: 5

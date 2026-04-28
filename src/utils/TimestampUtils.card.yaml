@@ -1,0 +1,18 @@
+id: timestamp-utils
+class: utils
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-116
+protects_against:
+  - timestamp arithmetic overflow on deadline computation
+  - signed-vs-unsigned subtraction underflow
+does_not_protect_against:
+  - block.timestamp manipulation by validators (a few seconds)
+gas_overhead_per_call: pure helper; no storage access
+artifacts:
+  implementation: src/utils/TimestampUtils.sol
+  tests: test/utils/TimestampUtils.t.sol
+  example: examples/TimestampUtils.example.sol
+  readme: src/utils/TimestampUtils.md
+integration_effort_minutes: 2

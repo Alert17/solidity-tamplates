@@ -1,19 +1,28 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  OwnableTwoStep
-/// @notice Single-owner access control with two-step transfer.
-/// @dev    The `transferOwnership(newOwner)` call sets a *pending* owner;
-///         ownership is only actually transferred when `newOwner` calls
-///         `acceptOwnership()`. This prevents accidental transfers to
-///         malformed addresses, contracts that cannot receive, or to EOAs
-///         for which the private key is typed wrong.
+/// @title       OwnableTwoStep
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Single-owner access control with two-step transfer.
+/// @dev         The `transferOwnership(newOwner)` call sets a *pending* owner;
+///              ownership is only actually transferred when `newOwner` calls
+///              `acceptOwnership()`. This prevents accidental transfers to
+///              malformed addresses, contracts that cannot receive, or to EOAs
+///              for which the private key is typed wrong.
 ///
-///         `renounceOwnership()` is intentionally gated behind the same
-///         two-step flow: it first arms a `renounceArmed` flag, then a second
-///         call actually renounces. This prevents the canonical one-call
-///         `renounceOwnership()` footgun that has caused multiple production
-///         incidents.
+///              `renounceOwnership()` is intentionally gated behind the same
+///              two-step flow: it first arms a `renounceArmed` flag, then a second
+///              call actually renounces. This prevents the canonical one-call
+///              `renounceOwnership()` footgun that has caused multiple production
+///              incidents.
+/// @custom:class       B
+/// @custom:swc         SWC-105, SWC-118
+/// @custom:stride      Elevation of Privilege, Spoofing
+/// @custom:invariant   _owner does not change instantaneously; transfer requires acceptance
+/// @custom:limitation  pendingOwner must be an EOA or a contract that can issue transactions
+/// @custom:gas         +1 SSTORE vs single-step transfer (~22_100 one-time)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract OwnableTwoStep {
     address private _owner;
     address private _pendingOwner;

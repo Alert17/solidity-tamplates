@@ -1,0 +1,25 @@
+id: nonce-guard
+class: authorization
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-121
+protects_against:
+  - signature replay on the same chain
+  - duplicate processing of meta-transactions
+does_not_protect_against:
+  - cross-chain replay (use EIP712Signatures domain separator)
+  - signer key compromise
+modes:
+  monotonic:
+    use_when: "single signing pipeline per account"
+    gas_overhead_per_call: ~2_100 (warm SSTORE)
+  bitmap:
+    use_when: "parallel signatures, meta-tx relayers"
+    gas_overhead_per_call: ~2_100 amortized over 256 nonces per word
+artifacts:
+  implementation: src/authorization/NonceGuard.sol
+  tests: test/authorization/NonceGuard.t.sol
+  example: examples/NonceGuard.example.sol
+  readme: src/authorization/NonceGuard.md
+integration_effort_minutes: 10

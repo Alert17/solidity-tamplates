@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  EIP712Signatures
-/// @notice Minimal EIP-712 domain separator + `_hashTypedData` helper.
-/// @dev    The domain separator is cached at deployment and re-derived if
-///         the chainid changes (L2 hard fork, cross-chain migration).
-///         Does not prescribe any specific typed struct — the integrator
-///         computes the struct hash and passes it to `_hashTypedData`.
+/// @title       EIP712Signatures
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Minimal EIP-712 domain separator + `_hashTypedData` helper.
+/// @dev         The domain separator is cached at deployment and re-derived if
+///              the chainid changes (L2 hard fork, cross-chain migration).
+///              Does not prescribe any specific typed struct — the integrator
+///              computes the struct hash and passes it to `_hashTypedData`.
+/// @custom:class       B
+/// @custom:swc         SWC-121, SWC-122
+/// @custom:stride      Spoofing, Repudiation
+/// @custom:invariant   ecrecover never returns address(0); domainSeparator is chainId-bound
+/// @custom:limitation  replay protection requires the integrator to combine with NonceGuard
+/// @custom:gas         ~3_200 gas per verify (immutable domain separator path)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract EIP712Signatures {
     // keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)")
     bytes32 private constant _TYPE_HASH =

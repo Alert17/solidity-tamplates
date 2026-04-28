@@ -1,0 +1,29 @@
+name: sbom
+
+# Manual-only while the project is in pre-publication state.
+# Generates an SPDX 2.3 SBOM for the repository (per Section 4.7.5 of the thesis).
+on:
+  workflow_dispatch:
+  # release:
+  #   types: [published]
+
+jobs:
+  spdx:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate SPDX SBOM via syft
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Upload SBOM as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.spdx.json

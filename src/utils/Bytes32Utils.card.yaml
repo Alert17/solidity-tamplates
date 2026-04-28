@@ -1,0 +1,16 @@
+id: bytes32-utils
+class: utils
+solidity: ">=0.8.24"
+evm: any
+related_swc: []
+protects_against:
+  - storage-slot collisions in templates that pick custom slots
+does_not_protect_against:
+  - misuse of the slot constant by the integrator
+gas_overhead_per_call: pure helper; no storage access
+artifacts:
+  implementation: src/utils/Bytes32Utils.sol
+  tests: test/utils/Bytes32Utils.t.sol
+  example: examples/Bytes32Utils.example.sol
+  readme: src/utils/Bytes32Utils.md
+integration_effort_minutes: 2

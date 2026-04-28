@@ -1,16 +1,25 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title  EscapeHatch
-/// @notice Pause + emergency-withdraw primitive with a deadman switch.
-/// @dev    Three axes:
-///           1. Pause: disable all `whenNotPaused` functions instantly.
-///           2. Emergency mode: permits recipients to pull their own share of
-///              the residual assets per a snapshotted ratio.
-///           3. Deadman: if the privileged role does not "heartbeat" within
-///              `deadmanInterval`, anyone may flip the contract into
-///              emergency mode. This protects against the operator
-///              disappearing.
+/// @title       EscapeHatch
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Pause + emergency-withdraw primitive with a deadman switch.
+/// @dev         Three axes:
+///                1. Pause: disable all `whenNotPaused` functions instantly.
+///                2. Emergency mode: permits recipients to pull their own share of
+///                   the residual assets per a snapshotted ratio.
+///                3. Deadman: if the privileged role does not "heartbeat" within
+///                   `deadmanInterval`, anyone may flip the contract into
+///                   emergency mode. This protects against the operator
+///                   disappearing.
+/// @custom:class       D
+/// @custom:swc         SWC-106
+/// @custom:stride      Denial of Service, Tampering
+/// @custom:invariant   _emergency is monotonic (no false→true→false flap); deadman path needs lapsed heartbeat
+/// @custom:limitation  integrator must override _authorizePause; pick a deadmanInterval matching your ops cadence
+/// @custom:gas         ~5_800 gas to activate emergency path
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract EscapeHatch {
     error Paused();
     error NotPaused();

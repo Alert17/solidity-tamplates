@@ -17,9 +17,20 @@ interface IChainlinkAggregator {
         );
 }
 
-/// @title  OracleReaderChainlink
-/// @notice Read a Chainlink price feed with full validation: heartbeat,
-///         min/max answer bounds, round-completeness.
+/// @title       OracleReaderChainlink
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Read a Chainlink price feed with full validation: heartbeat,
+///              min/max answer bounds, round-completeness.
+/// @dev         Designed to coexist with OracleReaderTWAP as a primary/fallback
+///              pair (Chainlink as primary, TWAP as sanity).
+/// @custom:class       C
+/// @custom:swc         SWC-114
+/// @custom:stride      Tampering (economic contour), Repudiation
+/// @custom:invariant   updatedAt + heartbeat >= block.timestamp; minAnswer < answer < maxAnswer
+/// @custom:limitation  trust assumption inherited from the underlying Chainlink feed
+/// @custom:gas         ~4_200 gas per _readChainlink (latestRoundData + decimals)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract OracleReaderChainlink {
     struct FeedConfig {
         uint32 heartbeat; // seconds; reject answers older than this

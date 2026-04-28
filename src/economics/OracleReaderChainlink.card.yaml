@@ -1,0 +1,23 @@
+id: oracle-reader-chainlink
+class: economics
+solidity: ">=0.8.24"
+evm: any
+related_swc:
+  - SWC-114
+protects_against:
+  - stale Chainlink answers
+  - incomplete rounds
+  - out-of-range answers (min/max bounds)
+does_not_protect_against:
+  - compromise of Chainlink node operators
+  - feeds with insufficient liveness on the integrator's chain
+parameters:
+  heartbeat_seconds: {typical: "3600..86400"}
+  min_answer: {required: true}
+  max_answer: {required: true}
+artifacts:
+  implementation: src/economics/OracleReaderChainlink.sol
+  tests: test/economics/OracleReaderChainlink.t.sol
+  example: examples/OracleReaderChainlink.example.sol
+  readme: src/economics/OracleReaderChainlink.md
+integration_effort_minutes: 20

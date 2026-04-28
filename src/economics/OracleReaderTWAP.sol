@@ -24,15 +24,24 @@ interface IUniswapV3PoolObservable {
         );
 }
 
-/// @title  OracleReaderTWAP
-/// @notice Reads a Uniswap V3 TWAP with a sanity check against the current
-///         spot tick. Returns the arithmetic-mean tick over `twapWindow`
-///         seconds, and reverts if:
-///           – the pool does not carry enough observations for the window;
-///           – the spot-vs-TWAP deviation exceeds `maxDeviationBps`.
+/// @title       OracleReaderTWAP
+/// @author      Zakusilov M.A., NTU «KhPI», 2026
+/// @notice      Reads a Uniswap V3 TWAP with a sanity check against the current
+///              spot tick. Returns the arithmetic-mean tick over `twapWindow`
+///              seconds, and reverts if:
+///                – the pool does not carry enough observations for the window;
+///                – the spot-vs-TWAP deviation exceeds `maxDeviationBps`.
 ///
-///         This is the canonical mitigation against flash-loan-driven
-///         oracle manipulation (Harvest, bZx, Cream, etc.).
+///              This is the canonical mitigation against flash-loan-driven
+///              oracle manipulation (Harvest, bZx, Cream, etc.).
+/// @custom:class       C
+/// @custom:swc         SWC-114
+/// @custom:stride      Tampering (economic contour)
+/// @custom:invariant   |spotTick - twapTick| <= maxDeviationBps; window >= 60s
+/// @custom:limitation  pools must carry observations covering twapWindow; not for low-liquidity pools
+/// @custom:gas         ~12_000 gas per _readTWAP (observe() + slot0() + arithmetic)
+/// @custom:license     MIT
+/// @custom:version     1.0.0
 abstract contract OracleReaderTWAP {
     error WindowTooSmall();
     error InsufficientObservations();

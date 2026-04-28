@@ -1,0 +1,18 @@
+id: flash-loan-guard
+class: economics
+solidity: ">=0.8.24"
+evm: cancun-or-later
+related_swc:
+  - SWC-107
+protects_against:
+  - flash-loan-assisted invariant violations within a single transaction
+does_not_protect_against:
+  - multi-block manipulation (use TWAP)
+  - exploits that respect the snapshot but drain across separate entry points
+gas_overhead_per_call: ~1_500 (TLOAD+TSTORE pair)
+artifacts:
+  implementation: src/economics/FlashLoanGuard.sol
+  tests: test/economics/FlashLoanGuard.t.sol
+  example: examples/FlashLoanGuard.example.sol
+  readme: src/economics/FlashLoanGuard.md
+integration_effort_minutes: 20

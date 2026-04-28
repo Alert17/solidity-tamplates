@@ -1,0 +1,30 @@
+# Code owners for smart-contract-templates.
+#
+# Per Section 4.7.6 of the thesis: merges into main require approval from
+# the maintainers below; branch protection enforces this.
+
+# Default owner for the entire repository.
+*                                       @Alert17
+
+# Templates and tests
+/src/                                   @Alert17
+/test/                                  @Alert17
+/examples/                              @Alert17
+
+# Library configuration / governance artifacts
+/compatibility.yaml                     @Alert17
+/SECURITY.md                            @Alert17
+/CODEOWNERS                             @Alert17
+/foundry.toml                           @Alert17
+/slither.config.json                    @Alert17
+
+# CI and release tooling
+/.github/                               @Alert17
+/scripts/                               @Alert17
+
+# CLI
+/cli/                                   @Alert17
+
+# Documentation
+/README.md                              @Alert17
+/docs/                                  @Alert17
